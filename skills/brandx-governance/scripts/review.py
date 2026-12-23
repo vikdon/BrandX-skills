@@ -1,7 +1,7 @@
 """Collect rule evidence and rights without granting any permissions."""
 import argparse
 import json
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

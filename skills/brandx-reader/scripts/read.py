@@ -1,7 +1,7 @@
 """Inspect a validated kit without extracting any archive paths."""
 import argparse
 import json
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

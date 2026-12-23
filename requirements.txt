@@ -1,1 +1,1 @@
-vikdon-brandx==1.0.0
+# No pip installation is required. The offline SDK is shipped with each skill.

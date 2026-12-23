@@ -1,7 +1,7 @@
 """Prepare a local image brief. No model or remote service is called."""
 import argparse
 import json
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

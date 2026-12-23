@@ -1,0 +1,4 @@
+interface:
+  display_name: "Localize BRANDX campaigns"
+  short_description: "Verify market copy, notices and retailer details"
+  default_prompt: "Use $brandx-localization. Check French copy, dealer details and notices for FR and fr-FR."

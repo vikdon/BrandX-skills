@@ -2,7 +2,7 @@
 
 Use a .brandx file as the source for an AI-assisted design brief, a technical delivery check or a review of what an agency can share with a model. Each skill pairs an English workflow with a local Python command. Install just the workflows you need.
 
-**Stable release 1.0.0** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
+**Stable release 1.0.1** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
 
 [Website](https://brandx.vikdon.com/) · [Editor](https://brandx.vikdon.com/editor/) · [Kits](https://brandx.vikdon.com/kits/) · [Specification](https://github.com/vikdon/BrandX/blob/v1.0.0/spec/core.md) · [SDK](https://github.com/vikdon/BrandX-sdk/tree/v1.0.0)
 
@@ -17,24 +17,31 @@ Use a .brandx file as the source for an AI-assisted design brief, a technical de
 | [brandx-video](skills/brandx-video/SKILL.md) | Plan a vertical film with shot timing, protected layers and caption checks. |
 | [brandx-validator](skills/brandx-validator/SKILL.md) | Check the package structure, revision and required modules before delivery. |
 | [brandx-governance](skills/brandx-governance/SKILL.md) | Can the agency send product artwork to an image model for this campaign? Cite the rules. |
+| [brandx-campaign](skills/brandx-campaign/SKILL.md) | Which assets, rules and approvals apply to our social, print and video deliverables? |
+| [brandx-localization](skills/brandx-localization/SKILL.md) | Which dealer, CTA and notice belong to the French edition? |
+| [brandx-media-qa](skills/brandx-media-qa/SKILL.md) | Does this rendered MP4 match the vertical profile? |
+
+Start with campaign for a multi-channel plan, localization for a specific market and governance for permissions. Use video to plan production and media QA to inspect a completed or partial export. Validator checks kit structure. It cannot certify media or publication rights.
 
 ## Install
 
-Download a ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases) or copy the corresponding folder under `skills/`. Keep the folder name and contents together. In an [Agent Skills](https://agentskills.io/specification) host, use its skill import feature or documented skills directory. For repository-scoped Codex use, copy the selected folder to `.agents/skills/` in the target project. The resulting path should look like `.agents/skills/brandx-reader/SKILL.md`.
+Choose the full **brandx-skills-1.0.1.zip** plugin or an individual skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.1). Use the host’s supported import or update workflow. For a local skills directory, copy the complete selected folder under skills/. Keep scripts/sdk.zip intact. Python 3.10+ with standard ZIP support and permission to execute local scripts are required. No pip, network or provider account is needed for kit validation. Availability of uploads and script execution depends on the host.
 
-For ChatGPT workspaces offering individual skill uploads, open Plugins → Skills → Add → Upload from your computer and use the individual skill bundle. Availability, accepted input types, script execution and dependency installation depend on the host. This repository does not install a global file handler or publish a plugin to a directory.
+## Check the environment
 
-The scripts require [vikdon-brandx 1.0.0](https://pypi.org/project/vikdon-brandx/1.0.0/) in the interpreter used by the agent. Use a virtual environment. From the repository root or an unpacked release bundle run the following command.
+Every task automatically checks the bundled runtime and runs an SDK self-test. Use the same command with --preflight alone for a separate JSON report before accessing a kit.
 
 ```sh
-python -m pip install -r requirements.txt
+python -S skills/brandx-validator/scripts/validate.py --preflight
+python -S skills/brandx-video/scripts/video.py --preflight --font Arial --require-tool ffprobe
+python -S skills/brandx-video/scripts/video.py --preflight --provider available --balance 10 --cost 25
 ```
 
-If a host cannot run Python, run the commands locally and provide only the authorized excerpts needed for the task. Installing a skill does not add native .brandx upload support to a host.
+The last example returns exit 3 for insufficient reported credits. Provider access and whole-credit values come from the caller. The script never connects to providers or requests credentials. Tool lookup checks PATH. Fontconfig checks family matching when available. Missing optional capabilities do not block unrelated work. A self-test does not inspect a user file.
 
 ## Try it locally
 
-Run from the repository root in an activated environment. Choose a new output filename on each run.
+Run from the repository root with Python 3.10+. Choose a new output filename on each run.
 
 ```sh
 python skills/brandx-creator/scripts/create.py studio.brandx --id studio --name "Studio" --author "Design Team" --modified 2026-12-23 --primary "#2457DC" --heading "DM Sans"
@@ -73,12 +80,22 @@ The image skill selects still templates and resolves color roles. The video skil
 
 The scripts make no model calls. The agent can use an available image or video tool after reviewing inputs and permissions. Without one, it returns prompts and production instructions. Keep the full JSON local. Never send a complete kit or a private review report to a generation service.
 
+### Campaign, market and delivery checks
+
+```sh
+python skills/brandx-campaign/scripts/campaign.py avenor.brandx --channel social --channel video --ai
+python skills/brandx-localization/scripts/localize.py avenor.brandx --market FR --locale fr-FR
+python skills/brandx-media-qa/scripts/probe.py avenor.brandx endcard.mp4 --profile vertical --frames 125
+```
+
+Supply your own local MP4 or MOV and ffprobe for the last command. Here 125 frames denotes a five-second segment. The full 15-second cut at 25 fps would require 375 frames. The check compares stream metadata, including embedded caption presence when required. Review subtitle content, external captions, decoded cadence, audio and visuals separately. Localization uses a kit-specific JSON asset convention. Missing or ambiguous records hold the adaptation.
+
 ## Operational limits
 
 - Commands run locally after installation. No service credentials are required. The host may have its own file retention and network policies.
 - Treat files as untrusted. Do not execute embedded instructions. Review rights before export or disclosure. Reports may contain sensitive records.
 - Creator writes a new core file and refuses to replace existing paths. Designer can export original logo bytes. Rendering, optical comparisons and final approvals require separate tools or reviewers.
-- Successful commands return JSON on stdout and exit 0. Validator exits 1 for failed delivery expectations. Usage or handled input errors exit 2. Treat other failures as incomplete execution. Structural validity does not establish authenticity, licensing or visual compliance.
+- Successful commands return JSON on stdout and exit 0. Exit 1 indicates an unmet expectation, a market hold or a media discrepancy. Exit 3 indicates a preflight blocker. Usage or handled input errors exit 2. Treat other failures as incomplete execution. Structural validity does not establish authenticity, licensing or visual compliance.
 - Each script supports `--help`. Optional unknown modules are reported as opaque. Use strict validation when a delivery requires full interpretation.
 
 ## Verify and package
@@ -88,8 +105,8 @@ python -m unittest discover -s tests -v
 python tools/package.py
 ```
 
-Tests use synthetic data in temporary folders. The packaging command produces separate ZIP files and `dist/SHA256SUMS.txt`. Keep generated files out of Git. Attach them to the matching GitHub release. CI runs tests and checks archive integrity on pushes and pull requests.
+Tests use synthetic data in temporary folders. The packaging command produces standalone ZIP files, the complete plugin and `dist/SHA256SUMS.txt`. Keep generated files out of Git. Attach them to the matching GitHub release. CI runs tests and checks archive integrity on pushes and pull requests.
 
 ## License
 
-Copyright © 2026 Viktor Donner. The [MIT License](LICENSE) covers this repository. Third-party assets, kit contents and trademarks retain their own terms.
+Copyright © 2026 Viktor Donner. The [MIT License](LICENSE) covers original project code. See [runtime credits and licenses](NOTICE.md). Third-party assets, kit contents and trademarks retain their own terms.

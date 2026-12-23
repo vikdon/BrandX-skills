@@ -2,7 +2,7 @@
 import argparse
 import json
 from fractions import Fraction
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

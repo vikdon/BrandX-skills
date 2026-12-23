@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

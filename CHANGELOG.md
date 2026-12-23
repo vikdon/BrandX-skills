@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-23
+
+- Bundle the Python SDK, local schemas and portable dependencies for offline validation.
+- Check every command before use and separate provider readiness from validation.
+- Add cross-channel campaign planning, exact market selection and rendered video checks.
+- Ship standalone skills and a complete ChatGPT plugin with SHA-256 checksums.
+
 ## 1.0.0 — 2026-12-23
 
 Initial stable release by Viktor Donner.

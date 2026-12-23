@@ -1,7 +1,7 @@
 """Validate BRANDX structure and optionally check explicit identity expectations."""
 import argparse
 import json
-from brandx import Kit
+from preflight import Kit
 
 
 def main():

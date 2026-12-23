@@ -6,10 +6,11 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime" / "sdk.zip"))
 from brandx import Kit
 
 BASE = Path(__file__).resolve().parents[1]
-TOOLS = {"image": "image", "video": "video", "reader": "read", "creator": "create", "validator": "validate",
+TOOLS = {"campaign": "campaign", "localization": "localize", "media-qa": "probe", "image": "image", "video": "video", "reader": "read", "creator": "create", "validator": "validate",
          "designer": "design", "governance": "review"}
 
 
@@ -24,7 +25,7 @@ class Release(unittest.TestCase):
 
     def tool(self, key, *args, code=0):
         script = BASE / "skills" / ("brandx-" + key) / "scripts" / (TOOLS[key] + ".py")
-        proc = subprocess.run([sys.executable, str(script), str(self.path), *map(str, args)],
+        proc = subprocess.run([sys.executable, "-S", str(script), str(self.path), *map(str, args)],
                               cwd=self.folder, capture_output=True, timeout=30)
         self.assertEqual(proc.returncode, code, proc.stderr)
         self.assertNotIn(b"Traceback", proc.stderr)
@@ -36,7 +37,7 @@ class Release(unittest.TestCase):
             directory = BASE / "skills" / name
             text = (directory / "SKILL.md").read_text(encoding="utf-8")
             self.assertTrue(text.startswith("---\nname: " + name + "\ndescription: "))
-            self.assertIn('version: "1.0.0"', text)
+            self.assertIn('version: "1.0.1"', text)
             self.assertIn("scripts/" + command + ".py", text)
             meta = (directory / "agents/openai.yaml").read_text(encoding="utf-8")
             self.assertIn("$" + name, meta)
@@ -109,3 +110,34 @@ class Release(unittest.TestCase):
         self.path.write_bytes(b"invalid archive")
         for key in ("validator", "designer", "governance", "reader"):
             self.tool(key, code=2)
+
+    def test_preflight(self):
+        for key in TOOLS:
+            script = BASE / "skills" / ("brandx-" + key) / "scripts" / (TOOLS[key] + ".py")
+            run = subprocess.run([sys.executable, "-S", str(script), "--preflight",
+                                  "--balance", "10", "--cost", "25"], capture_output=True)
+            self.assertEqual(run.returncode, 3, run.stderr)
+            report = json.loads(run.stdout)
+            self.assertEqual(report["generation"], "blocked")
+            self.assertEqual(report["kit_validation"], "not-run")
+            self.assertEqual(report["source"], "bundled")
+
+    def test_campaign_and_locale_gaps(self):
+        self.tool("creator", *self.basic)
+        result = self.tool("campaign", "--channel", "video", "--ai")
+        self.assertIn("ai-video", result["channels"]["video"]["gaps"])
+        self.assertEqual(self.tool("localization", "--market", "FR", code=1)["decision"], "hold")
+        self.tool("media-qa", "missing.mp4", "--profile", "vertical", code=2)
+
+    def test_damaged_runtime(self):
+        import shutil
+        folder = BASE / "skills/brandx-reader/scripts"
+        for name in ("read.py", "preflight.py"):
+            shutil.copyfile(folder / name, self.folder / name)
+        for data in (None, b"damaged"):
+            if data:
+                (self.folder / "sdk.zip").write_bytes(data)
+            run = subprocess.run([sys.executable, str(self.folder / "read.py"), "--preflight"],
+                                 capture_output=True)
+            self.assertEqual(run.returncode, 3)
+            self.assertEqual(json.loads(run.stderr)["kit_validation"], "not-run")
