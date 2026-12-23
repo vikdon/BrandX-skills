@@ -1,4 +1,6 @@
 interface:
-  display_name: "Plan a BRANDX campaign"
+  display_name: "Plan a BrandX campaign"
   short_description: "Plan deliverables and evidence across channels"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-campaign. Build a cross-channel campaign matrix for social, video and print."

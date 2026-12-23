@@ -1,6 +1,6 @@
 # Portable validation runtime
 
-Each scripts/sdk.zip is an importable Python source archive. It includes upstream code, schemas, distribution metadata and license texts (see each .dist-info/licenses directory). The project MIT license covers original BRANDX Skills code. Dependencies retain their respective licenses.
+Each scripts/sdk.zip is an importable Python source archive. It includes upstream code, schemas, distribution metadata and license texts (see each .dist-info/licenses directory). The project MIT license covers original BrandX plugin and skill code. Dependencies retain their respective licenses.
 
 | Component | Version | Source |
 | --- | --- | --- |
@@ -17,4 +17,4 @@ Maintainers can install the exact versions above into an isolated build environm
 
 ## Plugin artwork
 
-BRANDX mark © 2026 Viktor Donner, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The transparent PNG is a 512 × 512 rasterization of the [original mark](https://brandx.vikdon.com/assets/mark.svg) from the BRANDX Core Kit. Trademark rights remain with their holder.
+BRANDX mark © 2026 Viktor Donner, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The transparent PNG is a 512 × 512 rasterization of the [original mark](https://brandx.vikdon.com/assets/mark.svg) from the BRANDX Core Kit. Each skill includes an identical copy of the mark for standalone use. Trademark rights remain with their holder.

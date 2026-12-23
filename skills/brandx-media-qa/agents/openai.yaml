@@ -1,4 +1,6 @@
 interface:
-  display_name: "Check BRANDX video delivery"
+  display_name: "Check BrandX video delivery"
   short_description: "Audit frame timing, contrast, audio and delivery"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-media-qa. Check my rendered MP4 against the vertical profile and flag missing evidence."

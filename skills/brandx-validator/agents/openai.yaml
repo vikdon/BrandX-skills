@@ -1,4 +1,6 @@
 interface:
-  display_name: "Validate BRANDX files"
+  display_name: "Validate a BrandX kit"
   short_description: "Check this kit against the expected brand ID and revision"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-validator for this request. Check this kit against the expected brand ID and revision."

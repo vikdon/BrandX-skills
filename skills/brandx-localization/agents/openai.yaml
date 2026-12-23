@@ -1,4 +1,6 @@
 interface:
-  display_name: "Localize BRANDX campaigns"
+  display_name: "Localize a BrandX campaign"
   short_description: "Verify market copy, notices and retailer details"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-localization. Check French copy, dealer details and notices for FR and fr-FR."

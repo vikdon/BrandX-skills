@@ -1,4 +1,6 @@
 interface:
-  display_name: "Design with BRANDX"
+  display_name: "Design with BrandX"
   short_description: "Draft a campaign layout using the kit\u2019s original logo"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-designer for this request. Draft a campaign layout using the kit\u2019s original logo."

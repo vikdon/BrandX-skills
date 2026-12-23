@@ -1,4 +1,6 @@
 interface:
-  display_name: "Create BRANDX kits"
+  display_name: "Create a BrandX kit"
   short_description: "Create a core kit from my brand details and approved SVG"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-creator for this request. Create a core kit from my brand details and approved SVG."

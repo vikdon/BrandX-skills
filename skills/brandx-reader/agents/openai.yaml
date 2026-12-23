@@ -1,4 +1,6 @@
 interface:
-  display_name: "Read BRANDX kits"
+  display_name: "Read a BrandX kit"
   short_description: "Summarize this kit with exact colors and logo roles"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-reader for this request. Summarize this kit with exact colors and logo roles."

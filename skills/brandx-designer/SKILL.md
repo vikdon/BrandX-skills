@@ -4,12 +4,12 @@ description: Prepare a brand-aware creative brief or layout using a .brandx kit,
 license: MIT
 metadata:
   author: Viktor Donner
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
-# Design with BRANDX
+# Design with BrandX
 
-Resolve scripts from this active skill folder. Verify preflight reports Skills 1.0.2 and source bundled. Skip stale copies and never install packages to repair them. Report skill name, version, SDK source, preflight and task result briefly. Use Python 3.10+ from this skill directory with absolute input and output paths. First run `python scripts/design.py --preflight`. Use the same interpreter for the task. The bundled SDK needs no pip or network. For additional SDK calls from scripts/ use `from preflight import Kit`. If Python, the runtime or its self-test fails, report the exact error and provide local commands. Never label a manual check SDK-validated. Only task execution validates a kit.
+Resolve scripts from this active skill folder. Verify that preflight reports version 1.0.3 and the bundled SDK. Skip stale copies and never install packages to repair them. Report skill name, version, SDK source, preflight and task result briefly. Use Python 3.10+ from this skill directory with absolute input and output paths. First run `python scripts/design.py --preflight`. Use the same interpreter for the task. The bundled SDK needs no pip or network. For additional SDK calls from scripts/ use `from preflight import Kit`. If Python, the runtime or its self-test fails, report the exact error and provide local commands. Never label a manual check SDK-validated. Only task execution validates a kit.
 
 Check relevant tools with --require-tool ffprobe or --require-tool ffmpeg and exact typefaces with --font Arial as needed. Report substitutions. Before external work check authorization, plan access, supported settings, quote and balance through available provider tools without sending protected data. Pass verified facts to preflight with --provider available or blocked, --balance and --cost in the same credit units, including decimals. Unknown stays unknown. Never infer access from local tools. Resolve blockers before requesting spend. Obtain consent for cost, changed provider and sensitive transfers. Keep local planning available when generation is blocked.
 

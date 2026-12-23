@@ -1,9 +1,28 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "brandx-skills",
+  "version": "1.0.3",
+  "description": "Read, create and validate .brandx kits, review permissions for AI use, plan localized campaigns and check video delivery.",
   "author": {
-    "name": "Viktor Donner"
+    "name": "Viktor Donner",
+    "email": "info@vikdon.com",
+    "url": "https://brandx.vikdon.com/chatgpt/"
   },
-  "description": "Validate BRANDX kits offline, localize campaigns, control AI inputs and audit video frames, timing, audio levels and text contrast in configured regions.",
+  "homepage": "https://brandx.vikdon.com/chatgpt/",
+  "repository": "https://github.com/vikdon/BrandX-skills",
+  "license": "MIT",
+  "keywords": [
+    "brandx",
+    "brand-kits",
+    "brand-guidelines",
+    "design-tokens",
+    "brand-governance",
+    "localization",
+    "campaigns",
+    "image-prompts",
+    "video-planning",
+    "media-qa"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -12,20 +31,35 @@
         "defaultPrompt": [
           "Validate my .brandx kit offline and list its logo roles.",
           "Plan a localized campaign for social and video.",
-          "Audit every frame of my MP4 and flag readability issues."
+          "Check my MP4 against the kit’s vertical profile."
         ],
         "developerName": "Viktor Donner",
-        "displayName": "BRANDX Skills",
-        "longDescription": "Validate BRANDX kits offline, localize campaigns, control AI inputs and audit video frames, timing, audio levels and text contrast in configured regions.",
+        "displayName": "BrandX",
+        "longDescription": "Give your design team, agency and AI assistants the same brand rules. Attach a .brandx kit to find the right logo, check color and font roles, and see which materials a model may receive. Create a core kit from approved assets or validate an existing file with the bundled BRANDX Python SDK.\n\nBuild a campaign brief for a market and channel, prepare an image prompt or video shot plan, and identify the original assets to keep for local composition. Compare an MP4 or MOV with the kit’s delivery profile. Frame audits can check timing, audio levels and text contrast in configured regions.\n\nKit checks require Python and permission to run scripts in the host environment. Video inspection uses ffprobe and a full frame audit also uses FFmpeg. BrandX does not send files to a publisher-operated server. A separate generation tool may require access or payment. Confirm rights and approvals before sharing assets or publishing work.",
         "shortDescription": "Brand kits for AI workflows",
         "logo": "./assets/brandx.png",
-        "composerIcon": "./assets/brandx.png"
+        "composerIcon": "./assets/brandx.png",
+        "websiteURL": "https://brandx.vikdon.com/chatgpt/",
+        "supportURL": "https://brandx.vikdon.com/support/",
+        "privacyPolicyURL": "https://brandx.vikdon.com/privacy/",
+        "termsOfServiceURL": "https://brandx.vikdon.com/terms/"
+      },
+      "review": {
+        "commerce": false,
+        "commerce_description": "BrandX is free. It offers no purchases and processes no payments.",
+        "prompts": [
+          "Check the attached .brandx kit and list its brand ID, revision, logo roles and color values. Separate structural validation from release approval.",
+          "Create a new core kit for Field Notes, ID field-notes, revision 1. Use Design Team as the author, 2026-12-23 as the modification date, #2457DC for the primary color and DM Sans for headings. Validate the new file.",
+          "Can an image model receive the product photo from the attached kit? Cite the rules and flag any missing permissions. Do not send anything.",
+          "Draft a background prompt for the attached Mirelle kit and list the product layers to add locally. Do not generate any images.",
+          "Plan a 15-second vertical video for the French market using the attached Avenor kit. Include the local copy, shot timing and required approvals. Do not generate media.",
+          "Compare this five-second end card with the attached kit’s vertical profile and the full 375-frame target. Report the two results separately and flag any unmeasured checks."
+        ]
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "BrandX 1.0.3 updates the plugin name and directory information, adds links to support and legal pages, and bundles the original BrandX icon with each of the ten skills. The bundled BRANDX SDK remains at 1.0.0."
       }
     }
-  },
-  "homepage": "https://brandx.vikdon.com/",
-  "license": "MIT",
-  "name": "brandx-skills",
-  "repository": "https://github.com/vikdon/BrandX-skills",
-  "version": "1.0.2"
+  }
 }

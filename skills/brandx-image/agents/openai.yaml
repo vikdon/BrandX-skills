@@ -1,4 +1,6 @@
 interface:
-  display_name: "BRANDX Image Generation"
+  display_name: "Plan an image with BrandX"
   short_description: "Build an image prompt and a local composition plan"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-image with this kit. Build an image prompt and a local composition plan."

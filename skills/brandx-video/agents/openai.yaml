@@ -1,4 +1,6 @@
 interface:
-  display_name: "BRANDX Video Generation"
+  display_name: "Plan a video with BrandX"
   short_description: "Prepare video prompts, shot timing and review checks"
+  icon_small: "./assets/brandx.png"
+  icon_large: "./assets/brandx.png"
   default_prompt: "Use $brandx-video with this kit. Prepare video prompts, shot timing and review checks."

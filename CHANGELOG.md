@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 — 2026-12-23
+
+- Rename the plugin to BrandX and retain the existing `brandx-skills` package ID and all ten skill IDs.
+- Add the plugin website, support, privacy and terms URLs, publisher contact, review prompts and release notes.
+- Declare no purchases and no country restrictions in the publication metadata.
+- Package the original transparent mark with each skill and reference it at both icon sizes.
+- Synchronize manifests, verify each archive and reject missing or inconsistent icon files.
+- Keep the bundled BRANDX Python SDK at 1.0.0 and preserve the existing media checks.
+
 ## 1.0.2 — 2026-12-23
 
 - Decode video frame by frame and report timing, repeated frames, near-black candidates and audio levels.

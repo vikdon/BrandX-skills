@@ -1,10 +1,21 @@
-# BRANDX Skills
+# BrandX
 
-Use a .brandx file as the source for an AI-assisted design brief, a technical delivery check or a review of what an agency can share with a model. Each skill pairs an English workflow with a local Python command. Install just the workflows you need.
+Use a `.brandx` file to brief a designer, check what an agency can share with an AI model or review a finished video. BrandX includes ten skills, each with a workflow and a local Python command. **BrandX** is the plugin name. **BRANDX** is the file format.
 
-**Stable release 1.0.2** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
+**Stable release 1.0.3** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
+
+[BrandX for ChatGPT](https://brandx.vikdon.com/chatgpt/) · [Support](https://brandx.vikdon.com/support/) · [Privacy](https://brandx.vikdon.com/privacy/) · [Terms](https://brandx.vikdon.com/terms/)
 
 [Website](https://brandx.vikdon.com/) · [Editor](https://brandx.vikdon.com/editor/) · [Kits](https://brandx.vikdon.com/kits/) · [Specification](https://github.com/vikdon/BrandX/blob/v1.0.0/spec/core.md) · [SDK](https://github.com/vikdon/BrandX-sdk/tree/v1.0.0)
+
+## Try a sample
+
+1. Download the fictional [Avenor Motors kit](https://brandx.vikdon.com/examples/avenor.brandx).
+2. In a workspace with BrandX enabled, attach the file to a new conversation and ask the following question.
+
+> Which logo should I use on a dark background? Can I send the vehicle photo to an image model? Cite the rules, identify missing approvals and keep all files in this workspace.
+
+The bundled SDK checks the kit in the execution environment. In ChatGPT, attachments are processed in the chat environment. For files that must stay on your own computer, use the local commands below or the [browser editor](https://brandx.vikdon.com/editor/). BrandX charges no fee and processes no payments. External services have their own terms.
 
 ## Choose a skill
 
@@ -25,7 +36,12 @@ Start with campaign for a multi-channel plan, localization for a specific market
 
 ## Install
 
-Choose the full **brandx-skills-1.0.2.zip** plugin or an individual skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.2). Use the host’s supported import or update workflow. For a local skills directory, copy the complete selected folder under skills/. Keep scripts/sdk.zip intact. Python 3.10+ with standard ZIP support and permission to execute local scripts are required. No pip, network or provider account is needed for kit validation. Availability of uploads and script execution depends on the host.
+Download [brandx-skills-1.0.3.zip](https://github.com/vikdon/BrandX-skills/releases/download/v1.0.3/brandx-skills-1.0.3.zip) for the complete plugin. For a single workflow, choose the corresponding skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.3). Compare its SHA-256 digest with the entry in `SHA256SUMS.txt`.
+
+- **Plugin hosts.** Use the supported import or update workflow. The plugin identifier remains `brandx-skills`. The user-facing name is **BrandX**. Use the complete plugin ZIP for updates.
+- **Standalone skills.** Extract the selected folder to your host’s skills directory. Keep `agents/openai.yaml`, `assets/brandx.png` and `scripts/sdk.zip` together with the skill. Avoid duplicate installations of the same workflow.
+
+The Python commands require Python 3.10+ with ZIP support and permission to execute scripts. No pip installation, network access or provider account is needed for kit validation. Import and execution features depend on the host.
 
 ## Check the environment
 
@@ -111,11 +127,17 @@ For contrast and audio checks, provide a verified local plan with --plan. The [f
 ## Verify and package
 
 ```sh
-python -m unittest discover -s tests -v
+python -S -m unittest discover -s tests -v
 python tools/package.py
 ```
 
-Tests use synthetic data in temporary folders. The packaging command produces standalone ZIP files, the complete plugin and `dist/SHA256SUMS.txt`. Keep generated files out of Git. Attach them to the matching GitHub release. CI runs tests and checks archive integrity on pushes and pull requests.
+Tests use synthetic data in temporary folders. The packaging command builds ten standalone ZIPs, the complete plugin and `dist/SHA256SUMS.txt`. Attach the twelve files to the matching GitHub release. Generated files stay out of version control. The automatically generated source archive contains development files and is unsuitable for plugin import.
+
+### Maintain the listing and icons
+
+Edit the root `plugin.json` for the listing, review prompts and publication settings. The public package has one root manifest and a synchronized Codex compatibility manifest. The primary icon lives in `assets/brandx.png`. Each skill refers to its own copy using `icon_small` and `icon_large` in `agents/openai.yaml`. The host controls where those icons appear.
+
+After changing a shared file, run `python tools/sync.py` before verification. It regenerates the compatibility manifest and copies the runtime and artwork into each skill. Review the diff before committing. The release builder uses a fixed file list and rejects stale or missing copies.
 
 ## License
 
