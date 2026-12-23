@@ -17,7 +17,7 @@ def pack(name, entries):
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             data = path.read_bytes()
-            if path.suffix != ".zip":
+            if path.suffix not in (".zip", ".png"):
                 data = data.replace(b"\r\n", b"\n")
             archive.writestr(info, data, ZIP_STORED)
     with ZipFile(target) as archive:
@@ -33,9 +33,10 @@ def main():
     common = {name: ROOT / name for name in ("LICENSE", "requirements.txt", "NOTICE.md")}
     plugin = {**common, "plugin.json": ROOT / "plugin.json"}
     plugin[".codex-plugin/plugin.json"] = ROOT / ".codex-plugin/plugin.json"
+    plugin["assets/brandx.png"] = ROOT / "assets/brandx.png"
     for skill in sorted((ROOT / "skills").glob("brandx-*")):
         files = {path.relative_to(skill).as_posix(): path for path in skill.rglob("*")
-                 if path.is_file() and path.suffix in {".md", ".yaml", ".py", ".zip"}}
+                 if path.is_file() and path.suffix in {".md", ".yaml", ".py", ".zip", ".json"}}
         for name in ("sdk.zip", "preflight.py"):
             if files["scripts/" + name].read_bytes() != (ROOT / "runtime" / name).read_bytes():
                 raise ValueError("Run tools/sync.py first")

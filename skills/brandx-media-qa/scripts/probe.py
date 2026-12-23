@@ -14,7 +14,14 @@ def main():
     parser.add_argument("media", type=Path)
     parser.add_argument("--profile", required=True)
     parser.add_argument("--frames", type=int)
+    parser.add_argument("--audit", action="store_true", help="Decode every frame and check timing")
+    parser.add_argument("--plan", type=Path, help="Local JSON contrast regions and audio limits")
+    parser.add_argument("--html", type=Path, help="New offline HTML report with every frame")
     args = parser.parse_args()
+    if args.html and args.html.suffix.lower() != ".html":
+        parser.error("Use a new .html file")
+    if (args.audit or args.plan or args.html) and not shutil.which("ffmpeg"):
+        parser.error("Frame audit requires ffmpeg. Metadata-only mode remains available.")
     kit = Kit.load(args.kit)
     if "video" not in {x["id"] for x in kit.extensions} - set(kit.opaque):
         parser.error("Missing supported video module")
@@ -46,10 +53,14 @@ def main():
         checks["declared_frames"] = video.get("nb_frames") == str(args.frames)
     if profile.get("captions") == "required":
         checks["embedded_subtitle_track"] = any(s["codec_type"] == "subtitle" for s in streams)
-    print(json.dumps({"brand": kit.brand, "profile": profile, "streams": streams, "checks": checks,
+    result = {"brand": kit.brand, "profile": profile, "streams": streams, "checks": checks,
                       "opaque": kit.opaque, "decision": "review-required",
                       "unverified": ["visuals", "caption content and sidecars", "audio levels",
-                                     "constant frame rate", "rights", "approvals"]}))
+                                     "constant frame rate", "rights", "approvals"]}
+    if args.audit or args.plan or args.html:
+        from frames import audit
+        audit(args, result, path, video, expected)
+    print(json.dumps(result))
     if not all(checks.values()):
         raise SystemExit(1)
 
@@ -57,7 +68,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError, ArithmeticError, RecursionError,
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError, RecursionError,
             subprocess.SubprocessError) as error:
         import sys
         print(json.dumps({"error": str(error)}), file=sys.stderr)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 — 2026-12-23
+
+- Decode video frame by frame and report timing, repeated frames, near-black candidates and audio levels.
+- Check fixed text regions against explicit contrast thresholds and export standalone HTML with frame thumbnails.
+- Add a hash-bound Avenor R02 example and synthetic regression tests.
+- Report the active skill and SDK digest, handle fractional credit estimates and guide agents away from stale copies.
+- Clarify local compositing, lighting, market isolation, voice rights and approval evidence across all ten workflows.
+- Use the original BRANDX mark in the plugin listing and composer.
+
 ## 1.0.1 — 2026-12-23
 
 - Bundle the Python SDK, local schemas and portable dependencies for offline validation.

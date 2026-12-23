@@ -1,0 +1,12 @@
+{
+  "sha256": "c49380cc64e91445a5a087457e3cf4df2c27d68d90180a3f5574a1025c995ffe",
+  "max_lufs": -16, "max_dbtp": -1.5,
+  "regions": [
+    {"name":"Title","box":[120,375,960,620],"start":101,"end":375,"reference":350,"ink":"172031","minimum":4.5},
+    {"name":"Dealer","box":[100,990,980,1150],"start":245,"end":375,"reference":350,"ink":"172031","minimum":4.5},
+    {"name":"Notice","box":[100,1210,980,1350],"start":245,"end":375,"reference":350,"ink":"172031","minimum":4.5},
+    {"name":"CTA","box":[170,710,910,940],"start":267,"end":375,"reference":350,"ink":"172031","minimum":4.5},
+    {"name":"Sound caption","box":[218,1436,862,1492],"start":250,"end":279,"reference":260,"ink":"ffffff","minimum":4.5},
+    {"name":"Speech caption","box":[218,1436,862,1492],"start":279,"end":331,"reference":300,"ink":"ffffff","minimum":4.5}
+  ]
+}

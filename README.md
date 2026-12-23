@@ -2,7 +2,7 @@
 
 Use a .brandx file as the source for an AI-assisted design brief, a technical delivery check or a review of what an agency can share with a model. Each skill pairs an English workflow with a local Python command. Install just the workflows you need.
 
-**Stable release 1.0.1** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
+**Stable release 1.0.2** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
 
 [Website](https://brandx.vikdon.com/) · [Editor](https://brandx.vikdon.com/editor/) · [Kits](https://brandx.vikdon.com/kits/) · [Specification](https://github.com/vikdon/BrandX/blob/v1.0.0/spec/core.md) · [SDK](https://github.com/vikdon/BrandX-sdk/tree/v1.0.0)
 
@@ -25,7 +25,7 @@ Start with campaign for a multi-channel plan, localization for a specific market
 
 ## Install
 
-Choose the full **brandx-skills-1.0.1.zip** plugin or an individual skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.1). Use the host’s supported import or update workflow. For a local skills directory, copy the complete selected folder under skills/. Keep scripts/sdk.zip intact. Python 3.10+ with standard ZIP support and permission to execute local scripts are required. No pip, network or provider account is needed for kit validation. Availability of uploads and script execution depends on the host.
+Choose the full **brandx-skills-1.0.2.zip** plugin or an individual skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.2). Use the host’s supported import or update workflow. For a local skills directory, copy the complete selected folder under skills/. Keep scripts/sdk.zip intact. Python 3.10+ with standard ZIP support and permission to execute local scripts are required. No pip, network or provider account is needed for kit validation. Availability of uploads and script execution depends on the host.
 
 ## Check the environment
 
@@ -37,7 +37,7 @@ python -S skills/brandx-video/scripts/video.py --preflight --font Arial --requir
 python -S skills/brandx-video/scripts/video.py --preflight --provider available --balance 10 --cost 25
 ```
 
-The last example returns exit 3 for insufficient reported credits. Provider access and whole-credit values come from the caller. The script never connects to providers or requests credentials. Tool lookup checks PATH. Fontconfig checks family matching when available. Missing optional capabilities do not block unrelated work. A self-test does not inspect a user file.
+The last example returns exit 3 for insufficient reported credits. Provider access and credit values (including decimals) come from the caller. The script never connects to providers or requests credentials. Tool lookup checks PATH. Fontconfig checks family matching when available. Missing optional capabilities do not block unrelated work. A self-test does not inspect a user file.
 
 ## Try it locally
 
@@ -89,6 +89,16 @@ python skills/brandx-media-qa/scripts/probe.py avenor.brandx endcard.mp4 --profi
 ```
 
 Supply your own local MP4 or MOV and ffprobe for the last command. Here 125 frames denotes a five-second segment. The full 15-second cut at 25 fps would require 375 frames. The check compares stream metadata, including embedded caption presence when required. Review subtitle content, external captions, decoded cadence, audio and visuals separately. Localization uses a kit-specific JSON asset convention. Missing or ambiguous records hold the adaptation.
+
+## Frame-by-frame QA
+
+Install FFmpeg and ffprobe on PATH for the optional deep audit. Use a new report filename.
+
+```sh
+python -S skills/brandx-media-qa/scripts/probe.py avenor.brandx master.mp4 --profile vertical --frames 375 --audit --html review.html
+```
+
+For contrast and audio checks, provide a verified local plan with --plan. The [frame audit guide](skills/brandx-media-qa/FRAME-AUDIT.md) describes fixed text regions, timing, audio levels, limitations and the hash-bound R02 example. Reports contain private frame thumbnails. Keep them outside version control.
 
 ## Operational limits
 

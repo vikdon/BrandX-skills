@@ -2,24 +2,26 @@
   "author": {
     "name": "Viktor Donner"
   },
-  "description": "Validate BRANDX kits offline, plan and localize campaigns, review model inputs, prepare image and video production, and check rendered video against a delivery profile.",
+  "description": "Validate BRANDX kits offline, localize campaigns, control AI inputs and audit video frames, timing, audio levels and text contrast in configured regions.",
   "homepage": "https://brandx.vikdon.com/",
   "license": "MIT",
   "name": "brandx-skills",
   "repository": "https://github.com/vikdon/BrandX-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "interface": {
     "capabilities": [],
     "category": "Productivity",
     "defaultPrompt": [
       "Validate my .brandx kit offline and list its logo roles.",
       "Plan a localized campaign for social and video.",
-      "Check my MP4 against the kit’s vertical profile."
+      "Audit every frame of my MP4 and flag readability issues."
     ],
     "developerName": "Viktor Donner",
     "displayName": "BRANDX Skills",
-    "longDescription": "Validate BRANDX kits offline, plan and localize campaigns, review model inputs, prepare image and video production, and check rendered video against a delivery profile.",
-    "shortDescription": "Brand kits for AI workflows"
+    "longDescription": "Validate BRANDX kits offline, localize campaigns, control AI inputs and audit video frames, timing, audio levels and text contrast in configured regions.",
+    "shortDescription": "Brand kits for AI workflows",
+    "logo": "./assets/brandx.png",
+    "composerIcon": "./assets/brandx.png"
   },
   "skills": "./skills",
   "keywords": []

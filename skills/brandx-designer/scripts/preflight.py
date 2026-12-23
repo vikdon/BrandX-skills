@@ -1,5 +1,6 @@
 """Offline SDK bootstrap. Optional capabilities are separate from kit validity."""
 import argparse
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
@@ -28,16 +29,24 @@ def load():
     return kit
 
 
+def credits(value):
+    try:
+        amount = Decimal(value)
+    except InvalidOperation:
+        raise argparse.ArgumentTypeError("Invalid credit amount")
+    if not amount.is_finite() or amount < 0:
+        raise argparse.ArgumentTypeError("Expected finite nonnegative credits")
+    return amount
+
+
 def check():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font", action="append", default=[])
     parser.add_argument("--require-tool", choices=TOOLS, action="append", default=[])
     parser.add_argument("--provider", choices=["available", "blocked", "unknown"], default="unknown")
-    parser.add_argument("--balance", type=int)
-    parser.add_argument("--cost", type=int)
+    parser.add_argument("--balance", type=credits)
+    parser.add_argument("--cost", type=credits)
     a = parser.parse_args(sys.argv[2:])
-    if any(v is not None and v < 0 for v in (a.balance, a.cost)):
-        parser.error("Credit amounts must be nonnegative")
     tools = {name: bool(shutil.which(name)) for name in TOOLS}
     missing = sorted(set(k for k in a.require_tool if not tools[k]))
     fonts = {}
@@ -55,8 +64,8 @@ def check():
     if a.balance is not None and a.cost is not None:
         credit = "sufficient" if a.balance >= a.cost else "insufficient"
     blocked = a.provider == "blocked" or credit == "insufficient"
-    print(json.dumps({"skills": "1.0.1", "python": sys.version.split()[0], "sdk": "1.0.0",
-                      "source": "bundled", "self_test": "passed", "kit_validation": "not-run",
+    print(json.dumps({"skills": "1.0.2", "python": sys.version.split()[0], "sdk": "1.0.0",
+                      "source": "bundled", "sdk_sha256": DIGEST, "skill": SDK.parent.parent.name, "self_test": "passed", "kit_validation": "not-run",
                       "tools_on_path": tools, "missing_required": missing, "fonts": fonts,
                       "provider_reported": a.provider, "credits_reported": credit,
                       "generation": "blocked" if blocked else "review-required",

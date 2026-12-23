@@ -1,4 +1,4 @@
 interface:
   display_name: "Check BRANDX video delivery"
-  short_description: "Compare rendered video with a delivery profile"
+  short_description: "Audit frame timing, contrast, audio and delivery"
   default_prompt: "Use $brandx-media-qa. Check my rendered MP4 against the vertical profile and flag missing evidence."
