@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create BRANDX kits"
+  short_description: "Create a core kit from my brand details and approved SVG"
+  default_prompt: "Use $brandx-creator for this request. Create a core kit from my brand details and approved SVG."

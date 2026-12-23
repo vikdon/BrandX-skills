@@ -1,0 +1,1 @@
+vikdon-brandx==1.0.0

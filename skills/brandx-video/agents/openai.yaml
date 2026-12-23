@@ -1,0 +1,4 @@
+interface:
+  display_name: "BRANDX Video Generation"
+  short_description: "Prepare video prompts, shot timing and review checks"
+  default_prompt: "Use $brandx-video with this kit. Prepare video prompts, shot timing and review checks."

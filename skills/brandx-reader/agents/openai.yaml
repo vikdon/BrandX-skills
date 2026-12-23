@@ -1,0 +1,4 @@
+interface:
+  display_name: "Read BRANDX kits"
+  short_description: "Summarize this kit with exact colors and logo roles"
+  default_prompt: "Use $brandx-reader for this request. Summarize this kit with exact colors and logo roles."

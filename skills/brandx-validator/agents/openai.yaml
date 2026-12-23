@@ -1,0 +1,4 @@
+interface:
+  display_name: "Validate BRANDX files"
+  short_description: "Check this kit against the expected brand ID and revision"
+  default_prompt: "Use $brandx-validator for this request. Check this kit against the expected brand ID and revision."

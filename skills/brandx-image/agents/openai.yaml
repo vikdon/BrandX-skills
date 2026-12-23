@@ -1,0 +1,4 @@
+interface:
+  display_name: "BRANDX Image Generation"
+  short_description: "Build an image prompt and a local composition plan"
+  default_prompt: "Use $brandx-image with this kit. Build an image prompt and a local composition plan."

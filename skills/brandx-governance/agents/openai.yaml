@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review BRANDX usage rules"
+  short_description: "Check whether a model may receive the campaign artwork"
+  default_prompt: "Use $brandx-governance for this request. Check whether a model may receive the campaign artwork."
