@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Designer: write a notice file next to an exported logo, with source, rights, SHA-256 and the license text that has to stay with it. Stop if a referenced notice is missing or belongs to other artwork.
+- Designer and reader: name the available logo roles or modules when the requested one does not exist.
+- Localization: compare brand, revision and data with the task and with the references in the kit. Hold the adaptation if they differ.
+- Localization: mark rules that name another market and describe market data in unsupported formats.
+- Media QA: compare Display P3 correctly, check the dynamic range and compare the language of the subtitle track with `--locale`.
+- Media QA: measure the contrast of each line of text separately.
+- All skills: report an incomplete installation with exit code 3 instead of a traceback.
+
 ## 1.0.3 — 2026-12-23
 
 - Rename the plugin to BrandX and retain the existing `brandx-skills` package ID and all ten skill IDs.

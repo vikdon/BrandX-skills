@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / 'skills/brandx-media-qa/scripts'
 sys.path.insert(0, str(MEDIA))
 import frames
+import probe
 
 
 class Audit(unittest.TestCase):
@@ -24,6 +25,26 @@ class Audit(unittest.TestCase):
                     ink='ffffff', minimum=4.5)
         with self.assertRaises(ValueError):
             frames.regions({'regions':[item]}, 3, 12, 12)
+
+    def test_text_lines(self):
+        def block(top, height, columns):
+            return {row * 100 + column for row in range(top, top + height) for column in range(columns)}
+        long, short, dot = block(10, 20, 90), block(34, 20, 8), block(4, 2, 4)
+        self.assertEqual(frames.text_lines(long | short, 100), [long, short])
+        self.assertEqual(frames.text_lines(short | block(60, 20, 90), 100)[0], short)
+        # A tall letter between two lines does not join them, and a speck is not a line of its own.
+        self.assertEqual(len(frames.text_lines(long | short | block(30, 4, 1), 100)), 2)
+        self.assertEqual(frames.text_lines(long | block(40, 2, 4), 100), [long | block(40, 2, 4)])
+        self.assertEqual(sum(map(len, frames.text_lines(dot | long, 100))), len(dot | long))
+
+    def test_media_names(self):
+        self.assertEqual(probe.PRIMARIES["display-p3"], "smpte432")
+        self.assertEqual([probe.DYNAMIC_RANGE.get(k) for k in ("bt709", "smpte2084", "arib-std-b67", "linear", None)],
+                         ["sdr", "hdr-pq", "hdr-hlg", None, None])
+        for tag, locale, expected in (("fra", "fr-FR", True), ("fre", "fr", True), ("fr-CA", "fr_FR", True),
+                                      ("eng", "fr-FR", False), ("und", "fr-FR", False), ("", "fr-FR", False)):
+            self.assertIs(probe.speaks({"tags": {"language": tag}}, locale), expected)
+        self.assertFalse(probe.speaks({}, "fr-FR"))
 
     def test_fractional_credits(self):
         for balance, code in [('0.14',3),('0.15',0),('NaN',2)]:

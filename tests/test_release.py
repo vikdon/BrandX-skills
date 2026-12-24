@@ -62,6 +62,61 @@ class Release(unittest.TestCase):
         self.tool("creator", *self.basic, code=2)
         self.assertEqual(Kit.load(self.path).logo(), mark.read_bytes())
 
+    def artwork(self, license, reference=None):
+        """Save a kit with one logo, optionally with a reference document for its notice."""
+        import hashlib
+        mark = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">'
+                b'<path fill="#123456" d="M5 5H45V45H5Z"/></svg>')
+        core = Kit.create("sample", "Sample", "Author", "2026-12-23").core
+        rights = {"holder": "Test holder", "license": license}
+        core["assets"] = [{"id": "logo", "path": "assets/logo.svg", "source": "Test source", "rights": rights}]
+        core["logos"] = [{"role": "primary", "asset": "logo"}]
+        parts = {"assets/logo.svg": mark}
+        if reference is not None:
+            core["assets"].append({"id": "reference", "path": "assets/reference.json", "source": "Test",
+                                   "rights": {"holder": "Author", "license": "CC0-1.0"}})
+            digest = hashlib.sha256(mark).hexdigest()
+            parts["assets/reference.json"] = json.dumps(reference(digest)).encode()
+        self.path.write_bytes(Kit.from_parts({**parts, "core.json": json.dumps(core).encode()}).to_bytes())
+        return mark
+
+    def test_notice_travels_with_logo(self):
+        out, notice = self.folder / "mark.svg", self.folder / "mark.svg.NOTICE.txt"
+        text = "MIT License\n\nPermission is hereby granted"
+        named = "MIT. See the notice in assets/reference.json."
+        mark = self.artwork(named, lambda digest: {"logo": {"notice": text, "sha256": digest, "credit": "Someone"}})
+        record = self.tool("designer", "--export", out)["export_record"]
+        self.assertEqual(record["handoff"], "review-required")
+        self.assertEqual(out.read_bytes(), mark)
+        written = notice.read_text(encoding="utf-8")
+        for expected in (text, record["sha256"], "Sample (sample), revision 1", "Test holder", "Test source", "Someone"):
+            self.assertIn(expected, written)
+        # A file that exists already stays as it is, and nothing is created next to it.
+        notice.unlink()
+        self.tool("designer", "--export", out, code=2)
+        self.assertFalse(notice.exists())
+        out.unlink()
+        for reference in (None, lambda digest: {"logo": {"notice": text, "sha256": "0" * 64}},
+                          lambda digest: {"logo": {"sha256": digest}}):
+            self.artwork(named, reference)
+            self.tool("designer", "--export", out, code=2)
+            self.assertFalse(out.exists() or notice.exists())
+
+    def test_notice_without_license_text(self):
+        for license, handoff in (("MIT", "incomplete"), ("CC0-1.0", "review-required")):
+            out = self.folder / (handoff + ".svg")
+            self.artwork(license)
+            self.assertEqual(self.tool("designer", "--export", out)["export_record"]["handoff"], handoff)
+            written = out.with_name(out.name + ".NOTICE.txt").read_text(encoding="utf-8")
+            self.assertNotIn("Permission is hereby granted", written)
+            self.assertEqual("Incomplete:" in written, handoff == "incomplete")
+
+    def test_unknown_names(self):
+        self.artwork("CC0-1.0")
+        self.tool("designer", "--role", "primry", code=2)
+        self.tool("reader", "--module", "motion", code=2)
+        self.assertEqual(self.tool("designer", "--role", "primary")["selected_asset"]["id"], "logo")
+
     def test_rule_evidence(self):
         core = Kit.create("sample", "Sample", "Author", "2026-12-23")
         rule = {"id": "geometry", "topic": "exclusion", "scope": "Synthetic environments",
@@ -128,6 +183,77 @@ class Release(unittest.TestCase):
         self.assertIn("ai-video", result["channels"]["video"]["gaps"])
         self.assertEqual(self.tool("localization", "--market", "FR", code=1)["decision"], "hold")
         self.tool("media-qa", "missing.mp4", "--profile", "vertical", code=2)
+
+    def market_kit(self, document, brand="sample", revision="3", references=None):
+        core = Kit.create(brand, "Sample", "Author", "2026-12-23", revision).core
+        parts, core["assets"] = {}, []
+        for name, value in {"market-matrix": document, **(references or {})}.items():
+            core["assets"].append({"id": name, "path": f"assets/{name}.json", "source": "Test",
+                                   "rights": {"holder": "Author", "license": "CC0-1.0"}})
+            parts[f"assets/{name}.json"] = json.dumps(value).encode()
+        rule = {"topic": "restriction", "when": "always", "obligation": "must", "source": "Studio policy",
+                "check": {"mode": "review", "instructions": "Read the record."}}
+        rules = [{**rule, "id": "global", "scope": "All markets", "statement": "Never invent a claim."},
+                 {**rule, "id": "gb", "scope": "GB exterior boards", "statement": "Internal boards only."},
+                 {**rule, "id": "city", "scope": "Retail", "statement": "Respect the Bristol dates."}]
+        parts["extensions/legal.json"] = json.dumps({"id": "legal", "version": "1.0", "rules": rules}).encode()
+        parts["core.json"] = json.dumps(core).encode()
+        self.path.write_bytes(Kit.from_parts(parts).to_bytes())
+
+    def test_market_identity(self):
+        matrix = {"markets": [{"market": "FR", "locale": "fr-FR", "dealer": {"city": "Lyon"}},
+                              {"market": "GB", "locale": "en-GB", "dealer": {"city": "Bristol"}}]}
+        link = {"routing": {"kitBrandId": "sample", "kitRevision": "3", "examples": [{"brandId": "other"}]},
+                "handoff": {"inputs": {"brandId": "sample", "table": "assets/market-matrix.json"}}}
+        self.market_kit(matrix, references=link)
+        report = self.tool("localization", "--market", "FR", "--brand-id", "sample", "--revision", "3")
+        self.assertEqual(report["record"]["locale"], "fr-FR")
+        self.assertEqual((report["conflicts"], report["unconfirmed"]), ([], ["data sha256"]))
+        self.tool("localization", "--market", "FR", "--data-sha256", report["data_sha256"])
+        for args in (("--brand-id", "other"), ("--revision", "03"), ("--data-sha256", "0" * 64)):
+            held = self.tool("localization", "--market", "FR", *args, code=1)
+            self.assertEqual(held["reason"], "identity-conflict")
+            self.assertNotIn("record", held)
+        for changes in ({"brand": "neutral"}, {"revision": "4"}):
+            self.market_kit(matrix, references=link, **changes)
+            self.assertEqual(self.tool("localization", "--market", "FR", code=1)["reason"], "identity-conflict")
+        self.market_kit({**matrix, "marque": "Other Motors"})
+        self.assertEqual(self.tool("localization", "--market", "FR", code=1)["reason"], "identity-conflict")
+
+    def test_market_rules(self):
+        self.market_kit({"markets": [{"market": "FR", "locale": "fr-FR", "dealer": {"city": "Lyon"}},
+                                     {"market": "GB", "locale": "en-GB", "dealer": {"city": "Bristol"}}]})
+        report = self.tool("localization", "--market", "FR")
+        self.assertEqual(len(report["rules"]["legal"]), 3)
+        self.assertEqual(report["rule_scope"], {
+            "general": ["legal#global"], "selected_market": [],
+            "other_market": [{"rule": "legal#gb", "names": ["GB"]}],
+            "undetermined": [{"rule": "legal#city", "names": ["GB"]}]})
+        scope = self.tool("localization", "--market", "GB")["rule_scope"]
+        self.assertEqual(scope["selected_market"], ["legal#gb", "legal#city"])
+        self.assertEqual(scope["other_market"], [])
+
+    def test_unsupported_market_data(self):
+        for document, name in (({"markets": [{"locale": "fr-FR"}, {"locale": "ar-AE"}]}, "markets"),
+                               ({"windows": [{"locale": "fr-FR", "currency": "EUR"}]}, "windows")):
+            self.market_kit(document)
+            report = self.tool("localization", "--market", "FR", code=1)
+            self.assertEqual(report["reason"], "unsupported-format")
+            self.assertEqual([(row["list"], row["missing"], row["supported"]) for row in report["market_data"]],
+                             [(name, ["market"], False)])
+            self.assertIn("manual review", report["detail"])
+
+    def test_incomplete_installation(self):
+        import shutil
+        for key, command in TOOLS.items():
+            shutil.copyfile(BASE / "skills" / ("brandx-" + key) / "scripts" / (command + ".py"),
+                            self.folder / (command + ".py"))
+            run = subprocess.run([sys.executable, "-S", command + ".py", "missing.brandx"],
+                                 cwd=self.folder, capture_output=True)
+            self.assertEqual(run.returncode, 3, key)
+            report = json.loads(run.stderr)
+            self.assertEqual((report["error"], report["kit_validation"]), ("IncompleteInstallation", "not-run"))
+            self.assertNotIn(str(self.folder), run.stderr.decode())
 
     def test_damaged_runtime(self):
         import shutil
