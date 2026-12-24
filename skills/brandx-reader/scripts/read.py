@@ -14,6 +14,11 @@ def main():
     result = {"brand": kit.brand, "metadata": kit.metadata, "extensions": kit.extensions,
               "opaque": kit.opaque}
     if args.module:
+        available = sorted({x["id"] for x in kit.extensions} - set(kit.opaque))
+        if args.module in kit.opaque:
+            parser.error(f"This SDK cannot read the module {args.module!r}. Do not interpret it.")
+        if args.module not in available:
+            parser.error(f"This kit has no module {args.module!r}. Available: " + (", ".join(available) or "none"))
         result["module"] = kit.extension(args.module)
     else:
         core = kit.core
