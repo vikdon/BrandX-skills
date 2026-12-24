@@ -23,7 +23,55 @@ def contrast(buf, points):
     return (max(a, b) + .05) / (min(a, b) + .05)
 
 
+def grow(pixels, width, rect, steps):
+    """Extend a set of pixels inside the box, one pixel per step."""
+    x, y, right, bottom = rect
+    result = pixels.copy()
+    edge = pixels
+    for _ in range(steps):
+        edge = {p+d for p in edge for d in (-1, 1, width, -width)
+                if x <= (p+d) % width < right and y <= (p+d)//width < bottom} - result
+        result.update(edge)
+    return result
+
+
+def text_lines(ink, width):
+    """Split the ink of a region into lines of text, so that a weak line cannot hide behind the others.
+
+    A line ends where the ink almost disappears between two denser parts. Splitting too often is
+    harmless, because every part is measured. Specks join the part above them.
+    """
+    counts = {}
+    for p in ink:
+        counts[p//width] = counts.get(p//width, 0) + 1
+    top = min(counts)
+    rows = [counts.get(row, 0) for row in range(top, max(counts) + 1)]
+    below = rows[:]
+    for i in range(len(rows) - 2, -1, -1):
+        below[i] = max(below[i], below[i+1])
+    cuts, dense, i = [0], 0, 0
+    while i < len(rows):
+        if rows[i] < .25 * min(dense, below[i]):
+            low = i
+            while rows[low] < .25 * min(dense, below[low]):
+                low += 1
+            cuts.append(min(range(i, low), key=rows.__getitem__))
+            dense, i = 0, low
+        else:
+            dense = max(dense, rows[i])
+            i += 1
+    parts = []
+    for start, end in zip(cuts, [*cuts[1:], len(rows)]):
+        amount = sum(rows[start:end])
+        if parts and amount < 20:
+            parts[-1][1] = end
+        else:
+            parts.append([start, end])
+    return [{p for p in ink if start <= p//width - top < end} for start, end in parts]
+
+
 def mask(buf, width, rect, color):
+    """Return text and background pixels for each line of text in the box."""
     x, y, right, bottom = rect
     ink = bytes.fromhex(color.lstrip('#'))
     if len(ink) != 3:
@@ -35,18 +83,17 @@ def mask(buf, width, rect, color):
             j = i * 3
             if abs(buf[j]-r) < 18 and abs(buf[j+1]-g) < 18 and abs(buf[j+2]-b) < 18:
                 fg.add(i)
-    expanded = fg.copy()
-    edge = fg
-    for step in range(1, 13):
-        edge = {p+d for p in edge for d in (-1, 1, width, -width)
-                if x <= (p+d) % width < right and y <= (p+d)//width < bottom} - expanded
-        expanded.update(edge)
-        if step == 5:
-            inner = expanded.copy()
-    ring = expanded - inner
-    if min(len(fg), len(ring)) < 10:
+    if len(fg) < 10:
         raise ValueError("Insufficient text or background pixels in reference frame")
-    return [sorted(3*i for i in group) for group in (fg, ring)]
+    near = grow(fg, width, rect, 5)
+    result = []
+    for line in text_lines(fg, width):
+        ring = grow(line, width, rect, 12) - near
+        if len(ring) < 10:
+            raise ValueError("Insufficient text or background pixels in reference frame")
+        rows = [p//width for p in line]
+        result.append((min(rows), max(rows) + 1, [sorted(3*i for i in group) for group in (line, ring)]))
+    return result
 
 
 def run(cmd):
@@ -103,7 +150,7 @@ small{color:#c1d1e4}details{margin:20px 0}</style>
 <h1><span>BRANDX</span> / Frame review</h1>""")
         out.write(escape(result['brand']['name']) + ' · ' + escape(result['profile']['id']))
         out.write('<p>Review required · No publication approval. Frame numbers start at zero.</p>')
-        out.write('<p>Contrast uses median relative luminance inside fixed glyph masks and a surrounding ring. '
+        out.write('<p>Contrast uses median relative luminance inside fixed glyph masks and a surrounding ring, separately for each line of text. '
                   'Only listed regions and intervals were measured. Repeats and dark frames require context.</p>')
         audit = result['audit']
         out.write(f"<p>{audit['decoded']} frames · {len(audit['low_contrast'])} below contrast limits · "
@@ -158,7 +205,10 @@ def audit(args, result, path, video, fps):
             raise ValueError("Missing reference")
         for item in items:
             if item['reference'] == ref:
-                points[item['name']] = mask(buf, w, item['box'], item['ink'])
+                lines = mask(buf, w, item['box'], item['ink'])
+                points[item['name']] = [
+                    (item['name'] if len(lines) == 1 else f"{item['name']} rows {top}-{end}", pixels)
+                    for top, end, pixels in lines]
     checks = result['checks']
     rows, low, seen = [], [], set()
     previous = None
@@ -182,11 +232,11 @@ def audit(args, result, path, video, fps):
                     flags.append('near-black sample')
                 for item in items:
                     if item['start'] <= n < item['end']:
-                        key = item['name']
-                        score = contrast(buf, points[key])
-                        values[key] = round(score, 4)
-                        if score < item['minimum']:
-                            flags.append('low contrast: ' + key)
+                        for key, pixels in points[item['name']]:
+                            score = contrast(buf, pixels)
+                            values[key] = round(score, 4)
+                            if score < item['minimum']:
+                                flags.append('low contrast: ' + key)
                 if any(f.startswith('low contrast:') for f in flags):
                     low.append(n)
                 rows.append(dict(index=n, pts=float(t), flags=flags, contrast=values))
