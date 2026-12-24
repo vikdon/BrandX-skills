@@ -37,7 +37,7 @@ class Release(unittest.TestCase):
             directory = BASE / "skills" / name
             text = (directory / "SKILL.md").read_text(encoding="utf-8")
             self.assertTrue(text.startswith("---\nname: " + name + "\ndescription: "))
-            self.assertIn('version: "1.0.3"', text)
+            self.assertIn('version: "1.0.4"', text)
             self.assertIn("scripts/" + command + ".py", text)
             meta = (directory / "agents/openai.yaml").read_text(encoding="utf-8")
             self.assertIn("$" + name, meta)

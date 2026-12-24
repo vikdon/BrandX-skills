@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brandx-skills",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Read, create and validate .brandx kits, review permissions for AI use, plan localized campaigns and check video delivery.",
   "author": {
     "name": "Viktor Donner",
@@ -58,7 +58,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "BrandX 1.0.3 updates the plugin name and directory information, adds links to support and legal pages, and bundles the original BrandX icon with each of the ten skills. The bundled BRANDX SDK remains at 1.0.0."
+        "release_notes": "BrandX 1.0.4 corrects the checks in the skills. An exported logo now comes with its license notice. Localization holds a request if brand, revision or market data do not match. Media QA checks dynamic range and caption language and measures the contrast of every line of text. The bundled BRANDX SDK remains at 1.0.0."
       }
     }
   }

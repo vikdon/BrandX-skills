@@ -19,7 +19,7 @@ class Distribution(unittest.TestCase):
         overlay = json.loads((ROOT / ".codex-plugin/plugin.json").read_bytes())
         self.assertEqual(manifest["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
         self.assertEqual(manifest["name"], "brandx-skills")
-        self.assertEqual(manifest["version"], "1.0.3")
+        self.assertEqual(manifest["version"], "1.0.4")
         self.assertFalse((ROOT / ".app.json").exists())
         for doc in (manifest, overlay):
             self.assertIsNone(doc.get("apps"))
@@ -44,7 +44,7 @@ class Distribution(unittest.TestCase):
             self.assertEqual(ui[key], f"https://brandx.vikdon.com/{path}/")
         self.assertIs(settings["review"]["commerce"], False)
         self.assertEqual(settings["publication"]["countries"], [])
-        self.assertIn("1.0.3", settings["publication"]["release_notes"])
+        self.assertIn("1.0.4", settings["publication"]["release_notes"])
         prompts = settings["review"]["prompts"]
         self.assertTrue(1 <= len(prompts) <= 20)
         self.assertTrue(all(0 < len(s.strip()) <= 4000 for s in prompts))
@@ -70,7 +70,7 @@ class Distribution(unittest.TestCase):
             self.assertEqual(len(files), 11)
             sums = (out / "SHA256SUMS.txt").read_text().splitlines()
             self.assertEqual(sums, [f"{sha256((out / f).read_bytes()).hexdigest()}  {f}" for f in files])
-            with ZipFile(out / "brandx-skills-1.0.3.zip") as plugin:
+            with ZipFile(out / "brandx-skills-1.0.4.zip") as plugin:
                 entries = plugin.namelist()
                 self.assertIn("plugin.json", entries)
                 self.assertIn(".codex-plugin/plugin.json", entries)
@@ -80,7 +80,7 @@ class Distribution(unittest.TestCase):
                 mark = plugin.read("assets/brandx.png")
                 for key in SKILLS:
                     skill = "brandx-" + key
-                    with ZipFile(out / f"{skill}-1.0.3.zip") as standalone:
+                    with ZipFile(out / f"{skill}-1.0.4.zip") as standalone:
                         self.assertEqual(standalone.read(f"{skill}/assets/brandx.png"), mark)
                         for f in standalone.namelist():
                             self.assertTrue(f.startswith(skill + "/"))

@@ -64,7 +64,7 @@ def check():
     if a.balance is not None and a.cost is not None:
         credit = "sufficient" if a.balance >= a.cost else "insufficient"
     blocked = a.provider == "blocked" or credit == "insufficient"
-    print(json.dumps({"skills": "1.0.3", "python": sys.version.split()[0], "sdk": "1.0.0",
+    print(json.dumps({"skills": "1.0.4", "python": sys.version.split()[0], "sdk": "1.0.0",
                       "source": "bundled", "sdk_sha256": DIGEST, "skill": SDK.parent.parent.name, "self_test": "passed", "kit_validation": "not-run",
                       "tools_on_path": tools, "missing_required": missing, "fonts": fonts,
                       "provider_reported": a.provider, "credits_reported": credit,

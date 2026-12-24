@@ -52,7 +52,7 @@ class Audit(unittest.TestCase):
                                 '--cost','0.15','--balance',balance],capture_output=True)
             self.assertEqual(p.returncode,code)
             if code != 2:
-                self.assertEqual(json.loads(p.stdout)['skills'],'1.0.3')
+                self.assertEqual(json.loads(p.stdout)['skills'],'1.0.4')
 
     def test_icons(self):
         for path in ('plugin.json','.codex-plugin/plugin.json'):

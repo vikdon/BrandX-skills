@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4 — 2026-12-24
 
 - Designer: write a notice file next to an exported logo, with source, rights, SHA-256 and the license text that has to stay with it. Stop if a referenced notice is missing or belongs to other artwork.
 - Designer and reader: name the available logo roles or modules when the requested one does not exist.

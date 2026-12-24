@@ -2,7 +2,7 @@
 
 Use a `.brandx` file to brief a designer, check what an agency can share with an AI model or review a finished video. BrandX includes ten skills, each with a workflow and a local Python command. **BrandX** is the plugin name. **BRANDX** is the file format.
 
-**Stable release 1.0.3** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
+**Stable release 1.0.4** · BRANDX 1.0 · Python 3.10+ · MIT · Viktor Donner
 
 [BrandX for ChatGPT](https://brandx.vikdon.com/chatgpt/) · [Support](https://brandx.vikdon.com/support/) · [Privacy](https://brandx.vikdon.com/privacy/) · [Terms](https://brandx.vikdon.com/terms/)
 
@@ -36,7 +36,7 @@ Start with campaign for a multi-channel plan, localization for a specific market
 
 ## Install
 
-Download [brandx-skills-1.0.3.zip](https://github.com/vikdon/BrandX-skills/releases/download/v1.0.3/brandx-skills-1.0.3.zip) for the complete plugin. For a single workflow, choose the corresponding skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.3). Compare its SHA-256 digest with the entry in `SHA256SUMS.txt`.
+Download [brandx-skills-1.0.4.zip](https://github.com/vikdon/BrandX-skills/releases/download/v1.0.4/brandx-skills-1.0.4.zip) for the complete plugin. For a single workflow, choose the corresponding skill ZIP from [Releases](https://github.com/vikdon/BrandX-skills/releases/tag/v1.0.4). Compare its SHA-256 digest with the entry in `SHA256SUMS.txt`.
 
 - **Plugin hosts.** Use the supported import or update workflow. The plugin identifier remains `brandx-skills`. The user-facing name is **BrandX**. Use the complete plugin ZIP for updates.
 - **Standalone skills.** Extract the selected folder to your host’s skills directory. Keep `agents/openai.yaml`, `assets/brandx.png` and `scripts/sdk.zip` together with the skill. Avoid duplicate installations of the same workflow.
@@ -71,7 +71,7 @@ Expect a valid revision 1 kit with no logo. The review reports `generative-ai` a
 
 ### Explore a campaign
 
-Download [avenor.brandx](https://brandx.vikdon.com/examples/avenor.brandx) into the working directory. This is a fictional example from [BRANDX Kits v1.1.0](https://github.com/vikdon/BrandX-kits/tree/v1.1.0).
+Download [avenor.brandx](https://brandx.vikdon.com/examples/avenor.brandx) into the working directory. This is a fictional example from [BRANDX Kits v1.1.1](https://github.com/vikdon/BrandX-kits/tree/v1.1.1).
 
 ```sh
 python skills/brandx-validator/scripts/validate.py avenor.brandx --brand-id avenor-motors --revision 4 --require-module generative-ai --logo-role primary
