@@ -74,7 +74,7 @@ Expect a valid revision 1 kit with no logo. The review reports `generative-ai` a
 Download [avenor.brandx](https://brandx.vikdon.com/examples/avenor.brandx) into the working directory. This is a fictional example from [BRANDX Kits v1.1.0](https://github.com/vikdon/BrandX-kits/tree/v1.1.0).
 
 ```sh
-python skills/brandx-validator/scripts/validate.py avenor.brandx --brand-id avenor-motors --revision 3 --require-module generative-ai --logo-role primary
+python skills/brandx-validator/scripts/validate.py avenor.brandx --brand-id avenor-motors --revision 4 --require-module generative-ai --logo-role primary
 python skills/brandx-governance/scripts/review.py avenor.brandx --module generative-ai
 python skills/brandx-designer/scripts/design.py avenor.brandx --role primary
 ```
@@ -100,7 +100,7 @@ The scripts make no model calls. The agent can use an available image or video t
 
 ```sh
 python skills/brandx-campaign/scripts/campaign.py avenor.brandx --channel social --channel video --ai
-python skills/brandx-localization/scripts/localize.py avenor.brandx --market FR --locale fr-FR --brand-id avenor-motors --revision 3
+python skills/brandx-localization/scripts/localize.py avenor.brandx --market FR --locale fr-FR --brand-id avenor-motors --revision 4
 python skills/brandx-media-qa/scripts/probe.py avenor.brandx endcard.mp4 --profile vertical --frames 125
 ```
 
