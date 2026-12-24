@@ -1,7 +1,16 @@
 """Inspect a validated kit without extracting any archive paths."""
 import argparse
 import json
-from preflight import Kit
+import sys
+
+try:
+    from preflight import Kit
+except Exception:
+    # Without this, an incomplete copy would look like an unmet expectation.
+    print(json.dumps({"stage": "preflight", "error": "IncompleteInstallation",
+                      "detail": "preflight.py is missing or damaged. Restore the complete release.",
+                      "kit_validation": "not-run"}), file=sys.stderr)
+    raise SystemExit(3)
 
 
 def main():
@@ -34,6 +43,5 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError, TypeError) as error:
-        import sys
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         raise SystemExit(2)

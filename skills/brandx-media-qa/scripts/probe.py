@@ -5,7 +5,16 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
-from preflight import Kit
+import sys
+
+try:
+    from preflight import Kit
+except Exception:
+    # Without this, an incomplete copy would look like an unmet expectation.
+    print(json.dumps({"stage": "preflight", "error": "IncompleteInstallation",
+                      "detail": "preflight.py is missing or damaged. Restore the complete release.",
+                      "kit_validation": "not-run"}), file=sys.stderr)
+    raise SystemExit(3)
 
 
 def main():
@@ -58,7 +67,13 @@ def main():
                       "unverified": ["visuals", "caption content and sidecars", "audio levels",
                                      "constant frame rate", "rights", "approvals"]}
     if args.audit or args.plan or args.html:
-        from frames import audit
+        try:
+            from frames import audit
+        except ImportError:
+            print(json.dumps({"stage": "preflight", "error": "IncompleteInstallation",
+                              "detail": "frames.py is missing. Restore the complete release.",
+                              "media_checks": "not-completed"}), file=sys.stderr)
+            raise SystemExit(3)
         audit(args, result, path, video, expected)
     print(json.dumps(result))
     if not all(checks.values()):
@@ -70,6 +85,5 @@ if __name__ == "__main__":
         main()
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError, RecursionError,
             subprocess.SubprocessError) as error:
-        import sys
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         raise SystemExit(2)

@@ -4,7 +4,16 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from preflight import Kit
+import sys
+
+try:
+    from preflight import Kit
+except Exception:
+    # Without this, an incomplete copy would look like an unmet expectation.
+    print(json.dumps({"stage": "preflight", "error": "IncompleteInstallation",
+                      "detail": "preflight.py is missing or damaged. Restore the complete release.",
+                      "kit_validation": "not-run"}), file=sys.stderr)
+    raise SystemExit(3)
 
 # Licenses that allow copies only together with their copyright and license text.
 KEEP_TEXT = re.compile(r"\b(?:MIT|ISC|BSD|Apache|OFL|MPL|GPL|LGPL|AGPL)\b", re.IGNORECASE)
@@ -112,6 +121,5 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError, TypeError) as error:
-        import sys
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         raise SystemExit(2)
